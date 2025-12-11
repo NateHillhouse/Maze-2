@@ -14,6 +14,7 @@ char finish = '$';
 char coins = '^';
 char enemies = '%';
 char gate = '|';
+int collectedCoins = 0;
 
 //Transfer data into grid
 for (int i = 0; i < maprows.Length; i++)
@@ -23,6 +24,7 @@ for (int i = 0; i < maprows.Length; i++)
 (int x, int y) playerlocation = (0, 0);
 
 grid[playerlocation.y, playerlocation.x] = playercharacter;
+string message = "You Win!";
 
 Console.CursorVisible = false;
 DrawGrid();
@@ -31,11 +33,11 @@ do
 {
     ConsoleKey key = Console.ReadKey(true).Key;
 
-    Console.SetCursorPosition(playerlocation.x, playerlocation.y+3);
-
+    Console.SetCursorPosition(playerlocation.x, playerlocation.y+2);
+    
     if (key == ConsoleKey.Escape)
     {
-        Console.WriteLine("You exited the game.");
+        message = "You exited the game.";
         break;
     }
     else if (key == ConsoleKey.RightArrow)
@@ -47,13 +49,19 @@ do
             playerlocation.x = playermovement(1, playerlocation.x);
 
             if (grid[playerlocation.y, playerlocation.x] == finish) break;
+            else if (grid[playerlocation.y, playerlocation.x] == coins) collectedCoins += 1;
+            else if (grid[playerlocation.y, playerlocation.x] == enemies) 
+            {
+                message = "You Lose";
+                break;
+            }
 
             grid[playerlocation.y, playerlocation.x] = playercharacter;
 
-            Console.SetCursorPosition(playerlocation.x, playerlocation.y+3);
+            Console.SetCursorPosition(playerlocation.x, playerlocation.y+2);
             Console.Write(playercharacter);
         }
-        continue;
+        
     }
     else if (key == ConsoleKey.LeftArrow)
     {
@@ -64,13 +72,19 @@ do
             playerlocation.x = playermovement(-1, playerlocation.x);
 
             if (grid[playerlocation.y, playerlocation.x] == finish) break;
+            else if (grid[playerlocation.y, playerlocation.x] == coins) collectedCoins += 1;
+            else if (grid[playerlocation.y, playerlocation.x] == enemies) 
+            {
+                message = "You Lose";
+                break;
+            }
 
             grid[playerlocation.y, playerlocation.x] = playercharacter;
 
-            Console.SetCursorPosition(playerlocation.x, playerlocation.y+3);
+            Console.SetCursorPosition(playerlocation.x, playerlocation.y+2);
             Console.Write(playercharacter);
         }
-        continue;
+        
     }
     else if (key == ConsoleKey.UpArrow)
     {
@@ -81,13 +95,19 @@ do
             playerlocation.y = playermovement(-1, playerlocation.y);
 
             if (grid[playerlocation.y, playerlocation.x] == finish) break;
+            else if (grid[playerlocation.y, playerlocation.x] == coins) collectedCoins += 1;
+            else if (grid[playerlocation.y, playerlocation.x] == enemies) 
+            {
+                message = "You Lose";
+                break;
+            }
 
             grid[playerlocation.y, playerlocation.x] = playercharacter;
 
-            Console.SetCursorPosition(playerlocation.x, playerlocation.y+3);
+            Console.SetCursorPosition(playerlocation.x, playerlocation.y+2);
             Console.Write(playercharacter);
         }
-        continue;
+        
     }
     else if (key == ConsoleKey.DownArrow)
     {
@@ -97,20 +117,42 @@ do
             playerlocation.y = playermovement(1, playerlocation.y);
 
             if (grid[playerlocation.y, playerlocation.x] == finish) break;
+            else if (grid[playerlocation.y, playerlocation.x] == coins) collectedCoins += 1;
+            else if (grid[playerlocation.y, playerlocation.x] == enemies) 
+            {
+                message = "You Lose";
+                break;
+            }
+            
 
             grid[playerlocation.y, playerlocation.x] = playercharacter;
 
             
-            Console.SetCursorPosition(playerlocation.x, playerlocation.y+3);
+            Console.SetCursorPosition(playerlocation.x, playerlocation.y+2);
             Console.Write(playercharacter);
         }
-        continue;
+    }
+    if (collectedCoins == 10)
+    {
+        for (int i = 0; i < maprows.Length; i++)
+        {
+            for (int j = 0; j < maprows[0].Length; j++)
+            {
+                if (grid[i,j] == gate) 
+                {
+                    grid[i,j] = ' ';
+                    Console.SetCursorPosition(j, i+2);
+                    Console.Write(" ");
+                    Console.SetCursorPosition(playerlocation.x, playerlocation.y+2);
+                }
+            }
+        }
     }
 
 } while (true);
 
 Console.SetCursorPosition(0, grid.GetLength(0) + 3);
-Console.WriteLine("You Win! ");
+Console.WriteLine(message);
 
 bool Collision(char[,] grid, (int x, int y) location)
 {
@@ -123,6 +165,32 @@ bool Collision(char[,] grid, (int x, int y) location)
 
 int playermovement(int movement, int location)
 {
+    grid[playerlocation.y, playerlocation.x] = ' ';
+    location += movement;
+    return location;
+}
+
+int enemymovement(int movement, int location)
+{
+    for (int i = 0; i < maprows.Length; i++)
+        {
+            for (int j = 0; j < maprows[0].Length; j++)
+            {
+                if (grid[i,j] == enemies) 
+                {
+                    grid[i,j] = ' ';
+                    int position = rand.Next(0,2);
+                    int num = rand.Next(-1,1);
+                    int num2 = rand.Next(-1,1);
+                    grid[i+num, j+num2] = '%';
+                    Console.SetCursorPosition(i+num, i+num+2);
+                    Console.Write('%');
+                    Console.Write(grid[i,j]);
+
+                    Console.SetCursorPosition(playerlocation.x, playerlocation.y+2);
+                }
+            }
+        }
     grid[playerlocation.y, playerlocation.x] = ' ';
     location += movement;
     return location;
