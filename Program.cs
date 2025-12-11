@@ -148,6 +148,7 @@ do
             }
         }
     }
+    enemymovement();
 
 } while (true);
 
@@ -170,7 +171,7 @@ int playermovement(int movement, int location)
     return location;
 }
 
-int enemymovement(int movement, int location)
+void enemymovement()
 {
     for (int i = 0; i < maprows.Length; i++)
         {
@@ -178,22 +179,43 @@ int enemymovement(int movement, int location)
             {
                 if (grid[i,j] == enemies) 
                 {
-                    grid[i,j] = ' ';
-                    int position = rand.Next(0,2);
-                    int num = rand.Next(-1,1);
-                    int num2 = rand.Next(-1,1);
-                    grid[i+num, j+num2] = '%';
-                    Console.SetCursorPosition(i+num, i+num+2);
-                    Console.Write('%');
-                    Console.Write(grid[i,j]);
+                    bool valid = false;
+                    int num = rand.Next(-1,2);
+                    int position = rand.Next(1, 3);
+                    while (!valid) 
+                    {
+                        if (position == 1 && grid[i+num, j] == '*' && grid[i+num, j] == playercharacter) 
+                        {    
+                            num = rand.Next(-1,2);
+                            continue;
+                        }
+                        else if (position == 2 && grid[i, j+num] != '*' && grid[i, j+num] == playercharacter) 
+                        {
+                            num = rand.Next(-1,2);
+                            continue;
+                        }
+                        else break;
 
+                    }
+                    if (position == 1)
+                    {
+                        grid[i+num, j] = '%';
+                        Console.SetCursorPosition(j, i+num+2);
+                        Console.Write(grid[i+num,j]);
+                    }
+                    else if (position == 2)
+                    {
+                        grid[i, j+num] = '%';
+                        Console.SetCursorPosition(j+num, i+2);
+                        Console.Write(grid[i+num,j]);
+                    }
+                    grid[i,j] = ' ';
+                    Console.SetCursorPosition(j,i+2);
+                    Console.Write(' ');
                     Console.SetCursorPosition(playerlocation.x, playerlocation.y+2);
                 }
             }
         }
-    grid[playerlocation.y, playerlocation.x] = ' ';
-    location += movement;
-    return location;
 }
 
 void DrawGrid()
