@@ -179,17 +179,16 @@ void enemymovement()
             {
                 if (grid[i,j] == enemies) 
                 {
-                    bool valid = false;
                     int num = rand.Next(-1,2);
                     int position = rand.Next(1, 3);
-                    while (!valid) 
+                    while (true) 
                     {
-                        if (position == 1 && grid[i+num, j] == '*' && grid[i+num, j] == playercharacter) 
+                        if (position == 1 && (grid[i+num, j] == '*' || grid[i+num, j] == coins || i+num > grid.GetLength(1) || i+num < 1)) 
                         {    
                             num = rand.Next(-1,2);
                             continue;
                         }
-                        else if (position == 2 && grid[i, j+num] != '*' && grid[i, j+num] == playercharacter) 
+                        else if (position == 2 && (grid[i, j+num] == '*' || grid[i, j+num] == coins || j+num > grid.GetLength(1) || j+num < 1)) 
                         {
                             num = rand.Next(-1,2);
                             continue;
@@ -197,6 +196,9 @@ void enemymovement()
                         else break;
 
                     }
+                    grid[i,j] = ' ';
+                    Console.SetCursorPosition(j,i+2);
+                    Console.Write(' ');
                     if (position == 1)
                     {
                         grid[i+num, j] = '%';
@@ -207,11 +209,8 @@ void enemymovement()
                     {
                         grid[i, j+num] = '%';
                         Console.SetCursorPosition(j+num, i+2);
-                        Console.Write(grid[i+num,j]);
+                        Console.Write(grid[i,j+num]);
                     }
-                    grid[i,j] = ' ';
-                    Console.SetCursorPosition(j,i+2);
-                    Console.Write(' ');
                     Console.SetCursorPosition(playerlocation.x, playerlocation.y+2);
                 }
             }
